@@ -9,3 +9,9 @@ Everyone gets points for the place in every game. If you get highest score u get
 ## Tech Stack
 
 React + TypeScript + Vite, FastAPI + SQLAlchemy, PostgreSQL
+
+## Architectural Decisions
+
+### Seeding:
+
+The application is built for a closed group of 4 friends and a fixed set of 4 games. Public registration and game-management endpoints are unnecessary, so initial data is populated via an idempotent seeding script (`seed.py`) that checks existing records before inserting—making it safe to run multiple times. User PINs are kept out of the repository in `.env` variables and hashed with SHA-256 as a lightweight, pragmatic mechanism to quickly identify who is submitting a score.
