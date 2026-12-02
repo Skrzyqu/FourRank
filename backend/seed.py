@@ -2,15 +2,11 @@ from models.game import Game
 from models.user import User
 from models.score import Score
 from core.database import SessionLocal, Base, engine
-import hashlib
 import os
 from dotenv import load_dotenv
+from core.security import hash_pin
 
 load_dotenv()
-
-def hash_pin(pin: str) -> str:
-    pin = hashlib.sha256(pin.encode()).hexdigest()
-    return pin
 
 def seed_data():
     Base.metadata.create_all(bind=engine)
