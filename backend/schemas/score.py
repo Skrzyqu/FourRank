@@ -17,8 +17,8 @@ class ScoreUpsertRequest(BaseModel):
 
 class ScoreResponse(BaseModel):
     id: int
-    user_id: int
-    game_slug: str
+    user_id: int    
+    game_id: int
     raw_score: int
     date: date
 
