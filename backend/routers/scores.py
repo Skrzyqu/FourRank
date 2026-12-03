@@ -23,13 +23,19 @@ def upsert_score(payload: ScoreUpsertRequest, response: Response, x_pin: str = H
     existing_score = db.query(Score).filter(Score.user_id == payload.user_id, Score.game_id == game.id, Score.date == payload.date).first()
     if existing_score:
         existing_score.raw_score = payload.raw_score
+        existing_score.bonus_points = payload.bonus_points
         db.commit()
         db.refresh(existing_score)
         return existing_score
-    new_score = Score(user_id=payload.user_id, game_id=game.id, raw_score=payload.raw_score, date=payload.date)
+    new_score = Score(
+        user_id=payload.user_id,
+        game_id=game.id,
+        raw_score=payload.raw_score,
+        bonus_points=payload.bonus_points,
+        date=payload.date
+    )
     db.add(new_score)
     db.commit()
     db.refresh(new_score)
     response.status_code = status.HTTP_201_CREATED
     return new_score
-    

@@ -7,6 +7,8 @@ class PlayerStanding(BaseModel):
     total_points: int
     games_played: int
     per_game_points: dict[str, int]
+    per_game_bonus_points: dict[str, int]
+    per_game_raw_scores: dict[str, int | None]
 
 class LeaderboardResponse(BaseModel):
     date_from: date | None = None
