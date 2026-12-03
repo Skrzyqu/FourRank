@@ -1,4 +1,9 @@
-import type { LeaderboardResponse, NewScore, Period } from "./types";
+import type {
+  LeaderboardResponse,
+  NewScore,
+  Period,
+  PlayerOption,
+} from "./types";
 
 const rawUrl: string = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 export const API_URL = rawUrl.replace(/\/+$/, "");
@@ -93,10 +98,11 @@ export async function postScore(score: NewScore, pin: string): Promise<void> {
   });
 }
 
-export async function verifyPin(pin: string): Promise<void> {
-  await send("/auth/verify", {
+export async function verifyPin(pin: string): Promise<PlayerOption> {
+  const response = await send("/auth/verify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ pin }),
   });
+  return (await response.json()) as PlayerOption;
 }

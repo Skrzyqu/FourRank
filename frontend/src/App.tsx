@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { fetchLeaderboard } from "./api";
 import Leaderboard from "./components/Leaderboard";
 import PeriodTabs from "./components/PeriodTabs";
+import PinModal from "./components/PinModal";
 import ScoreForm from "./components/ScoreForm";
 import type {
   Directory,
   LeaderboardResponse,
+  PlayerOption,
   ViewId,
   ViewOption,
 } from "./types";
@@ -78,6 +80,10 @@ export default function App() {
   const [result, setResult] = useState<FetchResult | null>(null);
   const [directory, setDirectory] = useState<Directory>(EMPTY_DIRECTORY);
 
+  const [currentUser, setCurrentUser] = useState<PlayerOption | null>(null);
+  const [pin, setPin] = useState("");
+  const [modalOpen, setModalOpen] = useState(true);
+
   const requestKey = `${view.id}:${reloadTick}`;
 
   useEffect(() => {
@@ -114,11 +120,52 @@ export default function App() {
     range ??
     (view.period === "all_time" ? "Wszystkie wyniki od początku" : null);
 
+  function handleAuthenticated(player: PlayerOption, verifiedPin: string) {
+    setCurrentUser(player);
+    setPin(verifiedPin);
+    setModalOpen(false);
+  }
+
+  function handleLogout() {
+    setCurrentUser(null);
+    setPin("");
+    setModalOpen(true);
+  }
+
   return (
     <div className="min-h-dvh">
+      <PinModal
+        open={modalOpen}
+        onAuthenticated={handleAuthenticated}
+        onBrowseOnly={() => setModalOpen(false)}
+      />
+
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-        <header>
+        <header className="flex flex-wrap items-center justify-between gap-4">
           <Wordmark />
+          {currentUser ? (
+            <div className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2 text-sm ring-1 ring-line">
+              <span>
+                Zalogowano jako{" "}
+                <strong className="font-bold">{currentUser.name}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
+              >
+                Zmień
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="min-h-10 rounded-xl bg-white px-4 text-sm font-bold text-ink ring-1 ring-line hover:bg-sheet"
+            >
+              Zaloguj PIN-em
+            </button>
+          )}
         </header>
 
         <main className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
@@ -147,9 +194,12 @@ export default function App() {
 
           <aside className="lg:sticky lg:top-6">
             <ScoreForm
-              players={directory.players}
+              currentUser={currentUser}
+              pin={pin}
               games={directory.games}
               onSaved={() => setReloadTick((tick) => tick + 1)}
+              onOpenLogin={() => setModalOpen(true)}
+              onLogout={handleLogout}
             />
           </aside>
         </main>
