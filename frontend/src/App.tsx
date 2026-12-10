@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchLeaderboard } from "./api";
+import DatePicker from "./components/DatePicker";
 import Leaderboard from "./components/Leaderboard";
 import PeriodTabs from "./components/PeriodTabs";
 import PinModal from "./components/PinModal";
@@ -21,21 +22,18 @@ import {
 
 const TODAY: ViewOption = {
   id: "today",
-  label: "Dzisiaj",
+  label: "Dzień",
   period: "today",
-  weekOffset: 0,
 };
 const THIS_WEEK: ViewOption = {
   id: "this-week",
-  label: "Ten tydzień",
+  label: "Tydzień",
   period: "week",
-  weekOffset: 0,
 };
 const ALL_TIME: ViewOption = {
   id: "all-time",
   label: "All-Time",
   period: "all_time",
-  weekOffset: 0,
 };
 const VIEWS = [TODAY, THIS_WEEK, ALL_TIME];
 
@@ -76,6 +74,12 @@ function Wordmark() {
 
 export default function App() {
   const [view, setView] = useState<ViewOption>(TODAY);
+  // Day and week remember their own choice; null follows the current date.
+  const [dates, setDates] = useState<Record<ViewId, string | null>>({
+    today: null,
+    "this-week": null,
+    "all-time": null,
+  });
   const [reloadTick, setReloadTick] = useState(0);
   const [result, setResult] = useState<FetchResult | null>(null);
   const [directory, setDirectory] = useState<Directory>(EMPTY_DIRECTORY);
@@ -84,12 +88,13 @@ export default function App() {
   const [pin, setPin] = useState("");
   const [modalOpen, setModalOpen] = useState(true);
 
-  const requestKey = `${view.id}:${reloadTick}`;
+  const date = dates[view.id];
+  const requestKey = `${view.id}:${date ?? "current"}:${reloadTick}`;
 
   useEffect(() => {
     let cancelled = false;
 
-    fetchLeaderboard(view.period, view.weekOffset)
+    fetchLeaderboard(view.period, date)
       .then((data) => {
         if (cancelled) return;
         setDirectory((previous) => mergeDirectory(previous, data));
@@ -108,7 +113,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [view, requestKey]);
+  }, [view, date, requestKey]);
 
   const current = result && result.viewId === view.id ? result : null;
   const loading = result?.key !== requestKey;
@@ -175,12 +180,27 @@ export default function App() {
             </h2>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <PeriodTabs views={VIEWS} activeId={view.id} onChange={setView} />
-              <p
-                aria-live="polite"
-                className="min-h-6 text-base font-medium tabular-nums text-muted"
-              >
-                {rangeText}
-              </p>
+              <div className="relative flex min-h-10 items-center gap-1 sm:justify-end">
+                <p
+                  aria-live="polite"
+                  className="min-h-6 text-base font-medium tabular-nums text-muted"
+                >
+                  {rangeText}
+                </p>
+                {view.period !== "all_time" && (
+                  <DatePicker
+                    key={view.id}
+                    mode={view.period === "week" ? "week" : "day"}
+                    value={date}
+                    onChange={(next) =>
+                      setDates((previous) => ({
+                        ...previous,
+                        [view.id]: next,
+                      }))
+                    }
+                  />
+                )}
+              </div>
             </div>
             <Leaderboard
               standings={data ? data.standings : null}

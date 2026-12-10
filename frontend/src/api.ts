@@ -80,12 +80,10 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 
 export async function fetchLeaderboard(
   period: Period,
-  weekOffset: number,
+  date: string | null,
 ): Promise<LeaderboardResponse> {
-  const params = new URLSearchParams({
-    period,
-    week_offset: String(period === "week" ? weekOffset : 0),
-  });
+  const params = new URLSearchParams({ period });
+  if (date) params.set("date", date);
   const response = await send(`/leaderboard?${params.toString()}`);
   return (await response.json()) as LeaderboardResponse;
 }

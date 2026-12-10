@@ -6,7 +6,6 @@ export interface ViewOption {
   id: ViewId;
   label: string;
   period: Period;
-  weekOffset: number;
 }
 
 export interface Standing {

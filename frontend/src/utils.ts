@@ -31,9 +31,24 @@ export function errorMessage(error: unknown): string {
 
 /** Today as YYYY-MM-DD in the user's local time zone. */
 export function todayISO(): string {
-  const now = new Date();
+  return toISO(new Date());
+}
+
+/** Local calendar date as YYYY-MM-DD. */
+export function toISO(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function addDays(iso: string, days: number): string {
+  const date = parseISO(iso);
+  date.setDate(date.getDate() + days);
+  return toISO(date);
+}
+
+/** Monday of the week containing the given day. */
+export function startOfWeek(iso: string): string {
+  return addDays(iso, -((parseISO(iso).getDay() + 6) % 7));
 }
 
 function parseISO(iso: string): Date {
