@@ -1,5 +1,5 @@
 import type { Period, Standing } from "../types";
-import { formatPoints, gameColor, gameLabel, gamesPlayedLabel, withRanks } from "../utils";
+import { formatPoints, gameColor, gameLabel, withRanks } from "../utils";
 import GameTile from "./GameTile";
 
 interface LeaderboardProps {
@@ -95,9 +95,6 @@ export default function Leaderboard({
               <th scope="col" className="py-3 pr-4 text-right font-semibold">
                 Punkty
               </th>
-              <th scope="col" className="py-3 pr-4 text-right font-semibold">
-                Gry
-              </th>
               {games.map((slug, index) => {
                 const color = gameColor(index);
                 return (
@@ -130,9 +127,6 @@ export default function Leaderboard({
                 </th>
                 <td className="py-3 pr-4 text-right text-2xl font-extrabold tabular-nums">
                   {formatPoints(row.total_points)}
-                </td>
-                <td className="py-3 pr-4 text-right tabular-nums text-muted">
-                  {row.games_played}
                 </td>
                 {games.map((slug, index) => {
                   const tileValue = isToday
@@ -171,13 +165,8 @@ export default function Leaderboard({
               <span className="min-w-0 flex-1 truncate text-lg font-semibold">
                 {row.user_name}
               </span>
-              <span className="text-right">
-                <span className="block text-2xl font-extrabold leading-none tabular-nums">
-                  {formatPoints(row.total_points)}
-                </span>
-                <span className="mt-1 block text-xs text-muted">
-                  {row.games_played} {gamesPlayedLabel(row.games_played)}
-                </span>
+              <span className="text-2xl font-extrabold leading-none tabular-nums">
+                {formatPoints(row.total_points)}
               </span>
             </div>
             {games.length > 0 && (

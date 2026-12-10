@@ -93,16 +93,6 @@ export function formatRange(
   return `${left} – ${dayMonthYear.format(end)}`;
 }
 
-/** Polish plural for "gra / gry / gier". */
-export function gamesPlayedLabel(count: number): string {
-  if (count === 1) return "gra";
-  const last = count % 10;
-  const lastTwo = count % 100;
-  return last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)
-    ? "gry"
-    : "gier";
-}
-
 export interface RankedStanding extends Standing {
   rank: number;
 }
