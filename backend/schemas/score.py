@@ -8,6 +8,7 @@ class ScoreUpsertRequest(BaseModel):
     game_slug: str
     raw_score: int = Field(..., ge=0)
     bonus_points: int = Field(default=0, ge=0)
+    easter_eggs: int = Field(default=0, ge=0)
     date: date
 
     @field_validator("date")
@@ -24,6 +25,7 @@ class ScoreResponse(BaseModel):
     game_id: int
     raw_score: int
     bonus_points: int
+    easter_eggs: int
     date: date
 
     model_config = ConfigDict(from_attributes=True)

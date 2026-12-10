@@ -1,4 +1,4 @@
-import { gameColor, gameLabel } from "../utils";
+import { formatPoints, gameColor, gameLabel } from "../utils";
 
 interface GameTileProps {
   slug: string;
@@ -32,10 +32,10 @@ export default function GameTile({
   return (
     <span
       role="img"
-      aria-label={`${gameLabel(slug)}: ${value === null ? "brak gry" : `${value} ${isRawScore ? "wynik" : "pkt"}`}${bonusPoints > 0 ? ` (+${bonusPoints} bonus)` : ""}`}
+      aria-label={`${gameLabel(slug)}: ${value === null ? "brak gry" : `${value} ${isRawScore ? "wynik" : "pkt"}`}${bonusPoints > 0 ? ` (+${formatPoints(bonusPoints)} bonus)` : ""}`}
       title={
         bonusPoints > 0
-          ? `${isRawScore ? `Wynik: ${displayValue}` : `Punkty za miejsce: ${displayValue}`} (+${bonusPoints} pkt bonusowych)`
+          ? `${isRawScore ? `Wynik: ${displayValue}` : `Punkty za miejsce: ${displayValue}`} (+${formatPoints(bonusPoints)} pkt bonusowych)`
           : undefined
       }
       className={`relative inline-flex h-11 min-w-11 px-1.5 items-center justify-center rounded-lg ${textSize} font-extrabold tabular-nums ${
@@ -48,7 +48,7 @@ export default function GameTile({
       {displayValue}
       {bonusPoints > 0 && (
         <span className="absolute -right-1.5 -top-1.5 rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white ring-2 ring-white">
-          +{bonusPoints}
+          +{formatPoints(bonusPoints)}
         </span>
       )}
     </span>

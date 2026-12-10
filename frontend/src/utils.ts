@@ -23,6 +23,13 @@ export function gameLabel(slug: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const pointsFormat = new Intl.NumberFormat("pl-PL", { useGrouping: false });
+
+/** Points with a Polish decimal comma, e.g. 1,5. */
+export function formatPoints(points: number): string {
+  return pointsFormat.format(points);
+}
+
 export function errorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message

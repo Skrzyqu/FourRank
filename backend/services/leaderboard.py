@@ -5,6 +5,7 @@ from schemas.leaderboard import LeaderboardResponse, PlayerStanding
 from models.game import Game
 from models.score import Score
 from models.user import User
+from services.scoring import bonus_value
 from collections import defaultdict
 
 def get_week_bounds(week_offset: int = 0, today: date | None = None) -> tuple[date, date]:
@@ -44,12 +45,9 @@ def calculate_leaderboard(db: Session, date_from: date | None = None, date_to: d
         slug = game_slug_by_id[score.game_id]
         stats_by_user[score.user_id].per_game_raw_scores[slug] = score.raw_score
 
-        if score.raw_score <= 0 and score.bonus_points <= 0:
-            continue
-
-        if score.bonus_points > 0:
-            stats_by_user[score.user_id].total_points += score.bonus_points
-            stats_by_user[score.user_id].per_game_bonus_points[slug] += score.bonus_points
+        bonus = bonus_value(slug, score.bonus_points, score.easter_eggs)
+        stats_by_user[score.user_id].total_points += bonus
+        stats_by_user[score.user_id].per_game_bonus_points[slug] += bonus
 
         if score.raw_score > 0:
             grouped_scores[(score.date, score.game_id)].append(score)

@@ -4,7 +4,11 @@ FourRank is a web application for a 4-person friend group. The goal of this syst
 
 ## Scoring System
 
-Everyone gets points for the place in every game. If you get highest score u get 3 points, second place gets 2 points then 1 and the last one gets 0. When a score is tied for example in the first place both of us get 3 points and there is no 2 pointer. In the system we can filter the scoreboard by date (weeks, day, all time)
+Everyone gets points for the place in every game. If you get highest score u get 3 points, second place gets 2 points then 1 and the last one gets 0. When a score is tied for example in the first place both of us get 3 points and there is no 2 pointer.
+
+Bonus answers add extra points: 3 each in Krillion and Wnisze, 1 in Perceptle, 0.5 in Chainle. Wnisze also has Easter Eggs worth 1 point each.
+
+In the system we can filter the scoreboard by date (weeks, day, all time)
 
 ## Tech Stack
 

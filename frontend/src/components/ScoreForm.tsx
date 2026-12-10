@@ -10,6 +10,8 @@ type Status =
   | { kind: "success"; message: string }
   | { kind: "error"; message: string };
 
+const EASTER_EGG_GAMES = ["wnisze"];
+
 const fieldClass =
   "min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:bg-sheet disabled:text-muted";
 
@@ -52,6 +54,7 @@ export default function ScoreForm({
   const [game, setGame] = useState("");
   const [score, setScore] = useState("");
   const [bonus, setBonus] = useState("0");
+  const [easterEggs, setEasterEggs] = useState("0");
   const [date, setDate] = useState(todayISO);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
@@ -75,6 +78,7 @@ export default function ScoreForm({
   }
 
   const selectedGame = games.includes(game) ? game : "";
+  const hasEasterEggs = EASTER_EGG_GAMES.includes(selectedGame);
   const busy = status.kind === "saving";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -82,20 +86,25 @@ export default function ScoreForm({
     if (!currentUser) return;
 
     const rawScore = Number(score);
-    const bonusPoints = bonus.trim() === "" ? 0 : Number(bonus);
+    // Counts of answers; the backend converts them to points.
+    const bonusCount = bonus.trim() === "" ? 0 : Number(bonus);
+    const easterEggCount =
+      !hasEasterEggs || easterEggs.trim() === "" ? 0 : Number(easterEggs);
 
     if (
       !selectedGame ||
       score.trim() === "" ||
       !Number.isInteger(rawScore) ||
       rawScore < 0 ||
-      !Number.isInteger(bonusPoints) ||
-      bonusPoints < 0 ||
+      !Number.isInteger(bonusCount) ||
+      bonusCount < 0 ||
+      !Number.isInteger(easterEggCount) ||
+      easterEggCount < 0 ||
       !date
     ) {
       setStatus({
         kind: "error",
-        message: "Uzupełnij poprawnie grę, wynik, bonus (>= 0) i datę.",
+        message: "Uzupełnij poprawnie grę, wynik, bonusy (>= 0) i datę.",
       });
       return;
     }
@@ -107,16 +116,22 @@ export default function ScoreForm({
           user_id: currentUser.id,
           game_slug: selectedGame,
           raw_score: rawScore,
-          bonus_points: bonusPoints,
+          bonus_points: bonusCount,
+          easter_eggs: easterEggCount,
           date,
         },
         pin,
       );
       setScore("");
       setBonus("0");
+      setEasterEggs("0");
+      const extras = [
+        bonusCount > 0 ? `bonusy: ${bonusCount}` : null,
+        easterEggCount > 0 ? `Easter Eggi: ${easterEggCount}` : null,
+      ].filter((part) => part !== null);
       setStatus({
         kind: "success",
-        message: `Zapisano wynik ${rawScore}${bonusPoints > 0 ? ` (+${bonusPoints} bonus)` : ""} w grze ${gameLabel(selectedGame)}.`,
+        message: `Zapisano wynik ${rawScore}${extras.length > 0 ? ` (${extras.join(", ")})` : ""} w grze ${gameLabel(selectedGame)}.`,
       });
       onSaved();
     } catch (error) {
@@ -181,7 +196,7 @@ export default function ScoreForm({
             className={fieldClass}
           />
         </Field>
-        <Field label="Bonus (+1 / odp.)" htmlFor="score-bonus">
+        <Field label="Liczba bonusów" htmlFor="score-bonus">
           <input
             id="score-bonus"
             type="number"
@@ -193,6 +208,22 @@ export default function ScoreForm({
             className={fieldClass}
           />
         </Field>
+        {hasEasterEggs && (
+          <div className="col-span-2">
+            <Field label="Liczba Easter Eggów" htmlFor="score-easter-eggs">
+              <input
+                id="score-easter-eggs"
+                type="number"
+                inputMode="numeric"
+                step="1"
+                min="0"
+                value={easterEggs}
+                onChange={(e) => setEasterEggs(e.target.value)}
+                className={fieldClass}
+              />
+            </Field>
+          </div>
+        )}
       </div>
 
       <Field label="Data" htmlFor="score-date">

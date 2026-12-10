@@ -29,6 +29,7 @@ export interface NewScore {
   game_slug: string;
   raw_score: number;
   bonus_points: number;
+  easter_eggs: number;
   date: string;
 }
 

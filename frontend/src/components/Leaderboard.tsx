@@ -1,5 +1,5 @@
 import type { Period, Standing } from "../types";
-import { gameColor, gameLabel, gamesPlayedLabel, withRanks } from "../utils";
+import { formatPoints, gameColor, gameLabel, gamesPlayedLabel, withRanks } from "../utils";
 import GameTile from "./GameTile";
 
 interface LeaderboardProps {
@@ -129,7 +129,7 @@ export default function Leaderboard({
                   {row.user_name}
                 </th>
                 <td className="py-3 pr-4 text-right text-2xl font-extrabold tabular-nums">
-                  {row.total_points}
+                  {formatPoints(row.total_points)}
                 </td>
                 <td className="py-3 pr-4 text-right tabular-nums text-muted">
                   {row.games_played}
@@ -173,7 +173,7 @@ export default function Leaderboard({
               </span>
               <span className="text-right">
                 <span className="block text-2xl font-extrabold leading-none tabular-nums">
-                  {row.total_points}
+                  {formatPoints(row.total_points)}
                 </span>
                 <span className="mt-1 block text-xs text-muted">
                   {row.games_played} {gamesPlayedLabel(row.games_played)}
