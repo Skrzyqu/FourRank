@@ -10,6 +10,7 @@ type Status =
   | { kind: "success"; message: string }
   | { kind: "error"; message: string };
 
+const NO_BONUS_GAMES = ["perceptle"];
 const EASTER_EGG_GAMES = ["wnisze"];
 
 const fieldClass =
@@ -78,6 +79,7 @@ export default function ScoreForm({
   }
 
   const selectedGame = games.includes(game) ? game : "";
+  const hasBonus = !NO_BONUS_GAMES.includes(selectedGame);
   const hasEasterEggs = EASTER_EGG_GAMES.includes(selectedGame);
   const busy = status.kind === "saving";
 
@@ -87,7 +89,7 @@ export default function ScoreForm({
 
     const rawScore = Number(score);
     // Counts of answers; the backend converts them to points.
-    const bonusCount = bonus.trim() === "" ? 0 : Number(bonus);
+    const bonusCount = !hasBonus || bonus.trim() === "" ? 0 : Number(bonus);
     const easterEggCount =
       !hasEasterEggs || easterEggs.trim() === "" ? 0 : Number(easterEggs);
 
@@ -182,7 +184,7 @@ export default function ScoreForm({
         </select>
       </Field>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${hasBonus ? "grid-cols-2" : ""}`}>
         <Field label="Wynik" htmlFor="score-value">
           <input
             id="score-value"
@@ -196,18 +198,20 @@ export default function ScoreForm({
             className={fieldClass}
           />
         </Field>
-        <Field label="Liczba bonusów" htmlFor="score-bonus">
-          <input
-            id="score-bonus"
-            type="number"
-            inputMode="numeric"
-            step="1"
-            min="0"
-            value={bonus}
-            onChange={(e) => setBonus(e.target.value)}
-            className={fieldClass}
-          />
-        </Field>
+        {hasBonus && (
+          <Field label="Liczba bonusów" htmlFor="score-bonus">
+            <input
+              id="score-bonus"
+              type="number"
+              inputMode="numeric"
+              step="1"
+              min="0"
+              value={bonus}
+              onChange={(e) => setBonus(e.target.value)}
+              className={fieldClass}
+            />
+          </Field>
+        )}
         {hasEasterEggs && (
           <div className="col-span-2">
             <Field label="Liczba Easter Eggów" htmlFor="score-easter-eggs">
